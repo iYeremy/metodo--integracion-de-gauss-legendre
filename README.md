@@ -1,28 +1,45 @@
-# Gauss-Legendre fácil
+# Gauss-Legendre 
 
 Este programa calcula una integral. Tú escribes la función, el intervalo y cuántos puntos quieres. El programa muestra el resultado y todos los pasos.
 
 ## 1. Instalar
 
-No hay nada que instalar. Solo necesitas **Python 3**.
+No hay nada que instalar del proyecto. Solo necesitas **Python 3** xddddd.
 
-Si quieres revisar si ya lo tienes, abre una terminal y escribe:
+**En Windows:** descargas Python desde `python.org`, lo instalas y marcas la casilla que dice **Add Python to PATH** (esa es la importante, no te la saltes). Luego abres CMD o PowerShell y escribes:
+
+```powershell
+python --version
+```
+
+Si con `python` no te sale, prueba `py --version`.
+
+**En Mac o Linux:** abres una terminal y escribes:
 
 ```bash
 python3 --version
 ```
 
-Si sale un número de versión, ya está listo.
+En cualquier caso, si sale un número de versión, ya está listo.
 
 ## 2. Ejecutar
 
-Entra a la carpeta del proyecto y escribe:
+### Si usas VS Code
 
-```bash
-python3 main.py
-```
+1. Abre la carpeta del proyecto con `Archivo > Abrir carpeta`.
+2. Si no tienes la extensión de Python, instálala: vas al ícono de bloques de la izquierda, buscas `Python` y le das en `Install`.
+3. Ve a `Terminal > Nuevo terminal`.
+4. Si te pide elegir intérprete, haz `Ctrl + Shift + P`, escribe `Python: Select Interpreter` y eliges Python 3.
+5. Escribe el comando de tu sistema (están abajo) y listo.
 
-El programa te preguntará tres cosas. Por ejemplo:
+También puedes darle al botón ▶ de arriba a la derecha; corre el archivo en la misma terminal y te deja responder las preguntas.
+
+### El comando según tu sistema
+
+- **Windows:** `python main.py` (si no funciona, prueba `py main.py`)
+- **Mac o Linux:** `python3 main.py`
+
+El programa te pregunta tres cosas. Por ejemplo:
 
 ```text
 Funcion f(x): x**2
@@ -51,11 +68,10 @@ No se permiten otras palabras ni otras funciones. Es por seguridad.
 
 ## 4. Probar el programa
 
-Para correr las pruebas, escribe:
+En la misma terminal escribes:
 
-```bash
-python3 -m unittest
-```
+- **Windows:** `python -m unittest` (o `py -m unittest`)
+- **Mac o Linux:** `python3 -m unittest`
 
 Si sale `OK`, todo está bien.
 
@@ -73,7 +89,4 @@ Si sale `OK`, todo está bien.
 - `gauss_legendre.py`: hace los cálculos.
 - `test_gauss_legendre.py`: comprueba que los cálculos estén bien.
 - `modelo.py`: un ejemplo antiguo con tabla; el programa no lo usa.
-
-## 7. Licencia
-
-MIT. Puedes leer los detalles en el archivo `LICENSE`.
+- `docs/`: el apunte, el guion y los diagramas del proyecto.
