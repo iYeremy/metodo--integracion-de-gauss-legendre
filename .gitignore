@@ -1,0 +1,5 @@
+notas/
+.env/
+.env
+__pycache__/
+

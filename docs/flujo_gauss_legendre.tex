@@ -1,0 +1,132 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath}
+\usepackage[margin=2cm]{geometry}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{Teoría, como lo pensamos}
+
+En corto: calculamos unos puntos especiales, les damos un peso, los movemos al intervalo que nos interesa y sumamos. Todo lo demás está para que esos puntos y esos pesos tengan sentido.
+
+\begin{enumerate}
+
+\item \textbf{La idea de la suma.}
+      Calcular $\int_a^b f(x)\,dx$ es hallar el área debajo de la curva. Casi nunca hay una fórmula exacta, así que la aproximamos así:
+      \[
+        \int_a^b f(x)\,dx \approx c\sum_{i=1}^{n} w_i\,f(x_i).
+      \]
+      O sea: tomamos $n$ puntos, miramos cuánto vale $f$ ahí, le ponemos un ``peso'' a cada valor y sumamos. Elegir bien los puntos y los pesos es todo el problema.
+
+\item \textbf{¿Por qué primero en $[-1,1]$?}
+      Los puntos y pesos se calculan una sola vez para ese intervalo y sirven para cualquier función. Después los llevamos a $[a,b]$ con un cambio recto:
+      \[
+        x_i=\frac{b-a}{2}\,t_i+\frac{a+b}{2},
+        \qquad c=\frac{b-a}{2}.
+      \]
+      El centro $\frac{a+b}{2}$ ubica el intervalo y la mitad $\frac{b-a}{2}$ le da el ancho. Ese mismo factor es el $dx$ del cambio de variable. Si $a>b$, sale negativo y la integral cambia de signo sola.
+
+\item \textbf{¿Por qué una recurrencia para $P_n$?}
+      Los puntos salen de las raíces del polinomio de Legendre $P_n$. Pedir una fórmula distinta para cada $n$ sería un dolor. En cambio hay una regla de tres términos:
+      \[
+        P_0(x)=1,\qquad P_1(x)=x,\qquad
+        P_k(x)=\frac{(2k-1)\,x\,P_{k-1}(x)-(k-1)\,P_{k-2}(x)}{k}.
+      \]
+      Es como subir escalones: para el paso $k$ solo usas los dos anteriores. Detrás está la idea de que cada polinomio nuevo se arma para seguir siendo ``independiente'' de los anteriores. Para nosotros lo que importa es que con el mismo bucle sale $P_2$ y sale $P_{50}$.
+
+\item \textbf{¿Para qué queremos la derivada?}
+      Para buscar las raíces usamos Newton, y Newton necesita el valor y la pendiente:
+      \[
+        x_{\text{nuevo}}=x-\frac{P_n(x)}{P'_n(x)}.
+      \]
+      La pendiente se obtiene de esta identidad:
+      \[
+        P'_n(x)=\frac{n\bigl(xP_n(x)-P_{n-1}(x)\bigr)}{x^2-1}.
+      \]
+      Viene de la recurrencia de recién; no hace falta derivar a mano cada polinomio. Fíjate en el denominador: en $x=\pm1$ es cero, así que ahí la fórmula no sirve. Las raíces están adentro, pero por eso se valida el punto antes de calcular.
+
+\item \textbf{¿De dónde sacamos $x_0$?}
+      Las raíces no están repartidas parejo: se aprietan cerca de $-1$ y de $1$, y se parecen a puntos de un coseno. Por eso arrancamos con
+      \[
+        x_0=\cos\!\left(\frac{\pi\,(i+0.75)}{n+0.5}\right).
+      \]
+      El coseno ya deja los puntos dentro de $[-1,1]$ y los espacia más o menos como se espacian las raíces. El $i+0.75$ corre la cuenta para que la primera semilla no caiga justo en $1$ (donde la derivada explota) y quede cerquita de la raíz más grande; el $n+0.5$ hace lo mismo por el otro lado. No es un valor exacto ni pretendemos que lo sea: es un punto de partida razonable. Newton hace el trabajo fino después.
+
+\item \textbf{¿Y la simetría?}
+      Legendre cumple $P_n(-x)=(-1)^nP_n(x)$. Entonces, si $t$ es raíz, $-t$ también lo es; y si $n$ es impar, $0$ es raíz directo. Calculamos solo las positivas, reflejamos y ordenamos de menor a mayor. Menos iteraciones y el mismo resultado.
+
+\item \textbf{¿Cómo se justifican los pesos?}
+      Exigimos que la suma acierte exactamente con polinomios de grado hasta $2n-1$. Al imponer eso aparece:
+      \[
+        w_i=\frac{2}{(1-t_i^2)\,\bigl(P'_n(t_i)\bigr)^2}.
+      \]
+      No la inventamos: es lo que tiene que valer $w_i$ para que la regla cuente bien. Prueba rápida: para $f(x)=1$ en $[-1,1]$ el área es $2$, entonces los pesos deben sumar $2$. Usa la misma derivada de antes y se calculan en el mismo orden que los nodos, para que no se mezclen.
+
+\item \textbf{¿Cuándo paramos y cuándo no?}
+      Newton se detiene cuando el paso es chiquito \emph{y} el residuo $P_n(x)$ también lo es. Si miráramos solo el paso, una pendiente enorme podría engañarnos. Si se acaban las iteraciones, se avisa y ya: no seguimos con una raíz a medias.
+
+\item \textbf{El texto que escribe la persona.}
+      No lo mandamos a ejecutar directo. Armamos su árbol y revisamos cada pieza: la variable $x$, números, $pi$, $e$, los operadores y las funciones de la lista. Si aparece otra cosa, se rechaza. Por eso no usamos \texttt{eval}: acá solo pasa lo que nosotros dejamos pasar.
+
+\item \textbf{Hasta dónde llega.}
+      Con $n$ puntos la regla es exacta para polinomios de grado $\le 2n-1$. Para otras funciones es una aproximación. La tolerancia controla el cálculo de las raíces, no promete que el error de la integral sea menor que eso. Y no hay subdivisión del intervalo ni tratamiento especial de singularidades.
+\end{enumerate}
+
+\section*{Ejemplo aplicado a lo que hace el programa}
+
+\textbf{Entrada:} \texttt{x**2}, $a=2$, $b=5$, $n=2$. El valor exacto es $39$.
+
+Primero se arma la regla en $[-1,1]$; esto lo hace el constructor antes de integrar:
+
+\begin{enumerate}
+\item \textbf{Polinomio:} con la recurrencia sale $P_2(x)=(3x^2-1)/2$.
+      \emph{En el código:} \texttt{\_polinomio}, un bucle con dos variables.
+
+\item \textbf{Derivada:} $P'_2(x)=3x$. Se usa para Newton y para los pesos; en $\pm1$ se rechaza.
+      \emph{En el código:} \texttt{derivada\_legendre}.
+
+\item \textbf{Semilla y raíz:} $x_0=\cos(\pi\cdot0.75/2.5)=0.5877852523$ y
+      $x_{k+1}=x_k-P_2(x_k)/P'_2(x_k)$:
+
+      \begin{center}
+      \small
+      \begin{tabular}{c|c|c}
+        $k$ & $x_k$ & $P_2(x_k)$ \\ \hline
+        0 & 0.5877852523 & $1.82\cdot 10^{-2}$ \\
+        1 & 0.5774428956 & $1.60\cdot 10^{-4}$ \\
+        2 & 0.5773502766 & $1.29\cdot 10^{-8}$ \\
+        3 & 0.5773502692 & $-5.55\cdot 10^{-17}$
+      \end{tabular}
+      \end{center}
+
+      Como $n$ es par, se refleja: $t_1=-0.5773502692$, $t_2=0.5773502692$.
+      \emph{En el código:} \texttt{calcular\_raices}: bucle Newton, dos condiciones
+      de parada, simetría y orden.
+
+\item \textbf{Pesos:} $t_i^2=1/3$, $P'_2(t_i)=\sqrt{3}$, entonces $w_i=1$ y $w_1+w_2=2$.
+      \emph{En el código:} \texttt{calcular\_pesos}, en el mismo orden.
+
+\item \textbf{Traslado y suma:} centro $3.5$, mitad $1.5$, $x_i=3.5+1.5\,t_i$.
+
+      \begin{center}
+      \small
+      \begin{tabular}{c|c|c|c|c}
+        $t_i$ & $w_i$ & $x_i$ & $f(x_i)$ & $w_i f(x_i)$ \\ \hline
+        $-0.5773502692$ & 1 & 2.6339745962 & 6.9378221735 & 6.9378221735 \\
+        $ 0.5773502692$ & 1 & 4.3660254038 & 19.0621778265 & 19.0621778265
+      \end{tabular}
+      \end{center}
+
+      $I\approx 1.5\,(26)=39$. Sale exacto porque el grado $2\le 2n-1=3$.
+      \emph{En el código:} \texttt{integrar} valida cada valor, guarda una fila
+      por nodo y devuelve el resultado con el desglose; no imprime nada.
+
+\item \textbf{Lo que ve la persona:} el texto se convierte en función segura,
+      se validan límites y $n$, y \texttt{mostrar} pinta la tabla de recién.
+      \emph{En el código:} \texttt{main} y el analizador con lista blanca.
+\end{enumerate}
+
+\end{document}
